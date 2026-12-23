@@ -13,7 +13,13 @@ button{cursor:pointer}button[aria-pressed=true]{background:var(--red);border-col
 section{background:var(--card);border-radius:14px;padding:14px;border-top:5px solid var(--c,var(--red))}
 ul{list-style:none;margin:0;padding:0}li{display:flex;gap:8px;padding:5px 0;border-top:1px solid var(--line)}
 time{font-weight:600;min-width:88px}li i{width:10px;height:10px;border-radius:50%;margin-top:7px;flex:none}
-small{color:var(--mute)}.act{color:var(--red);font-weight:600}.warn{color:#7b1fa2;font-weight:600}
+small{color:var(--mute)}
+.qty{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.qty input{width:64px}select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:5px 8px}
+#sum{position:sticky;bottom:env(safe-area-inset-bottom,0px);background:var(--card);border:2px solid var(--red);border-radius:14px;padding:10px 14px;margin-top:12px}
+#total{font:600 1.05rem Mitr,sans-serif}#detail{max-height:35vh;overflow:auto}
+#total{color:#0b5fc0}#sum details{color:#123B36}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) #total{color:#7fb8ff}:root:not([data-theme=light]) #sum details{color:#A9CDB8}}
+:root[data-theme=dark] #total{color:#7fb8ff}:root[data-theme=dark] #sum details{color:#A9CDB8}.act{color:var(--red);font-weight:600}.warn{color:#7b1fa2;font-weight:600}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .warn{color:#d3a6ff}}
 :root[data-theme=dark] .warn{color:#d3a6ff}
 #members button,#out h2,li b{text-transform:uppercase}
