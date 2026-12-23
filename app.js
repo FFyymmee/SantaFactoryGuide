@@ -42,7 +42,20 @@ chips($("days"),"d",[["all","All"],...D.map((l,i)=>[i,l])]);
 chips($("acts"),"a",[["all","All"],...A.map((a,i)=>[i,a[0]])]);
 chips($("members"),"m",names.map(n=>[n,n]));
 chips($("views"),"v",[["คน","แยกตามเมมเบอร์"],["เวลา","เรียงตามเวลา"]]);
-const li=(x,who,clash)=>`<li><time>${t(x.n)}</time><i style="background:${A[x.a][2]}"></i><div>${who?`<b>${x.m}</b> · `:""}<span class="act">${A[x.a][0]}</span><br><small>${A[x.a][1]}</small>${clash.length?`<br><span class="warn">ชนกับ ${clash.map(y=>y.m.toUpperCase()+" "+A[y.a][0]).join(", ")}</span>`:""}</div></li>`;
+const PRICE=250,COST=[1,4,1,1,1,0,0,6];
+let Q={};try{Q=JSON.parse(localStorage.getItem("santy-qty"))||{}}catch(e){}
+const key=x=>[x.a,x.d,x.n,x.m].join("-");
+const qtyBox=x=>{if(!COST[x.a])return"";const k=key(x),q=Q[k]||{};return `<div class="qty"><label>จำนวนรอบ <input type="number" min="0" step="1" inputmode="numeric" data-k="${k}" value="${q.r||""}"></label>${x.a==7?`<select data-k="${k}" aria-label="แพ็ก ticket"><option value="6">6 tickets</option><option value="10"${q.p==10?" selected":""}>10 tickets</option></select>`:""}</div>`};
+function sum(){
+ const by={};let rounds=0,total=0;
+ S.forEach(x=>{const q=Q[key(x)];if(!q||!q.r||!COST[x.a])return;const n=q.r*(x.a==7?q.p||6:COST[x.a]);rounds+=q.r;total+=n;by[x.m]=(by[x.m]||0)+n});
+ const baht=n=>(n*PRICE).toLocaleString("en-US")+" บาท";
+ $("total").textContent=`สรุป: ${rounds} รอบ · ${total} tickets · ${baht(total)}`;
+ $("detail").innerHTML=Object.keys(by).sort().map(m=>`<li><b>${m}</b>: ${by[m]} tickets · ${baht(by[m])}</li>`).join("")||"<li>ยังไม่ได้ใส่จำนวนรอบ</li>";
+}
+$("out").addEventListener("input",e=>{const el=e.target,k=el.dataset.k;if(!k)return;const q=Q[k]||(Q[k]={});if(el.tagName=="SELECT")q.p=+el.value;else q.r=Math.max(0,Math.floor(+el.value)||0);try{localStorage.setItem("santy-qty",JSON.stringify(Q))}catch(e){}sum()});
+$("reset").onclick=e=>{const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent="กดอีกครั้งเพื่อยืนยัน";return}delete b.dataset.sure;b.textContent="ล้างจำนวนรอบ";Q={};try{localStorage.removeItem("santy-qty")}catch(e){}draw()};
+const li=(x,who,clash)=>`<li><time>${t(x.n)}</time><i style="background:${A[x.a][2]}"></i><div>${who?`<b>${x.m}</b> · `:""}<span class="act">${A[x.a][0]}</span><br><small>${A[x.a][1]}</small>${qtyBox(x)}${clash.length?`<br><span class="warn">ชนกับ ${clash.map(y=>y.m.toUpperCase()+" "+A[y.a][0]).join(", ")}</span>`:""}</div></li>`;
 function draw(){
  document.querySelectorAll("button[data-v]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v==="all"?!f[b.k].length:f[b.k].some(v=>String(v)===b.dataset.v)));
  const L=S.filter(x=>(!f.d.length||f.d.includes(x.d))&&(!f.a.length||f.a.includes(x.a))&&(!f.m.length||f.m.includes(x.m))).sort((p,q)=>p.d-q.d||p.n-q.n||p.a-q.a);
@@ -52,6 +65,7 @@ function draw(){
  if(f.v[0]=="คน")h=names.map(n=>{const r=L.filter(x=>x.m==n);return r.length?`<section><h2>${n}</h2><small>${r.length} รอบ</small>${byDay(r)}</section>`:""}).join("");
  else h=D.map((d,i)=>{const r=L.filter(x=>x.d==i);return r.length?`<section><h2>${d} ธ.ค.</h2><ul>${r.map(x=>li(x,1,others(x))).join("")}</ul></section>`:""}).join("");
  $("out").innerHTML=h||"<section>ไม่พบรอบที่ตรงกับตัวกรอง ลองเอาวันหรือกิจกรรมออกบางรายการ</section>";
+ sum();
  $("count").textContent=`พบ ${L.length} รายการ`+(f.m.length?` · เลือก ${f.m.length} คน`:"");
  try{localStorage.setItem("santy",JSON.stringify(f))}catch(e){}
 }
