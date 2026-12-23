@@ -42,15 +42,15 @@ chips($("days"),"d",[["all","All"],...D.map((l,i)=>[i,l])]);
 chips($("acts"),"a",[["all","All"],...A.map((a,i)=>[i,a[0]])]);
 chips($("members"),"m",names.map(n=>[n,n]));
 chips($("views"),"v",[["คน","แยกตามเมมเบอร์"],["เวลา","เรียงตามเวลา"]]);
-const li=(x,who,clash)=>`<li><time>${t(x.n)}</time><i style="background:${A[x.a][2]}"></i><div>${who?`<b>${x.m}</b> · `:""}<span class="act">${A[x.a][0]}</span><br><small>${A[x.a][1]}</small>${clash?'<br><span class="warn">เวลาชนกับรายการอื่นที่เลือก</span>':""}</div></li>`;
+const li=(x,who,clash)=>`<li><time>${t(x.n)}</time><i style="background:${A[x.a][2]}"></i><div>${who?`<b>${x.m}</b> · `:""}<span class="act">${A[x.a][0]}</span><br><small>${A[x.a][1]}</small>${clash.length?`<br><span class="warn">ชนกับ ${clash.map(y=>y.m.toUpperCase()+" "+A[y.a][0]).join(", ")}</span>`:""}</div></li>`;
 function draw(){
  document.querySelectorAll("button[data-v]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v==="all"?!f[b.k].length:f[b.k].some(v=>String(v)===b.dataset.v)));
  const L=S.filter(x=>(!f.d.length||f.d.includes(x.d))&&(!f.a.length||f.a.includes(x.a))&&(!f.m.length||f.m.includes(x.m))).sort((p,q)=>p.d-q.d||p.n-q.n||p.a-q.a);
- const c={};L.forEach(x=>c[x.d+"-"+x.n]=(c[x.d+"-"+x.n]||0)+1);
- const byDay=(list,who)=>D.map((d,i)=>{const r=list.filter(x=>x.d==i);return r.length?`<h3>${d} ธ.ค.</h3><ul>${r.map(x=>li(x,who,f.m.length&&c[x.d+"-"+x.n]>1)).join("")}</ul>`:""}).join("");
+ const others=x=>f.m.length?L.filter(y=>y!==x&&y.d===x.d&&y.n===x.n):[];
+ const byDay=(list,who)=>D.map((d,i)=>{const r=list.filter(x=>x.d==i);return r.length?`<h3>${d} ธ.ค.</h3><ul>${r.map(x=>li(x,who,others(x))).join("")}</ul>`:""}).join("");
  let h;
  if(f.v[0]=="คน")h=names.map(n=>{const r=L.filter(x=>x.m==n);return r.length?`<section><h2>${n}</h2><small>${r.length} รอบ</small>${byDay(r)}</section>`:""}).join("");
- else h=D.map((d,i)=>{const r=L.filter(x=>x.d==i);return r.length?`<section><h2>${d} ธ.ค.</h2><ul>${r.map(x=>li(x,1,f.m.length&&c[x.d+"-"+x.n]>1)).join("")}</ul></section>`:""}).join("");
+ else h=D.map((d,i)=>{const r=L.filter(x=>x.d==i);return r.length?`<section><h2>${d} ธ.ค.</h2><ul>${r.map(x=>li(x,1,others(x))).join("")}</ul></section>`:""}).join("");
  $("out").innerHTML=h||"<section>ไม่พบรอบที่ตรงกับตัวกรอง ลองเอาวันหรือกิจกรรมออกบางรายการ</section>";
  $("count").textContent=`พบ ${L.length} รายการ`+(f.m.length?` · เลือก ${f.m.length} คน`:"");
  try{localStorage.setItem("santy",JSON.stringify(f))}catch(e){}
