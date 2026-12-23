@@ -13,6 +13,7 @@ button{cursor:pointer}button[aria-pressed=true]{background:var(--red);border-col
 section{background:var(--card);border-radius:14px;padding:14px;border-top:5px solid var(--c,var(--red))}
 ul{list-style:none;margin:0;padding:0}li{display:flex;gap:8px;padding:5px 0;border-top:1px solid var(--line)}
 time{font-weight:600;min-width:88px}li i{width:10px;height:10px;border-radius:50%;margin-top:7px;flex:none}
-small{color:var(--mute)}.act{color:var(--red);font-weight:600}
-.warn{color:var(--red);font-weight:600}
+small{color:var(--mute)}.act{color:var(--red);font-weight:600}.warn{color:#7b1fa2;font-weight:600}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .warn{color:#d3a6ff}}
+:root[data-theme=dark] .warn{color:#d3a6ff}
 #members button,#out h2,li b{text-transform:uppercase}
